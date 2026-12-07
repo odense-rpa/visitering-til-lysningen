@@ -8,6 +8,8 @@ from process.forløb import forløb, forløb_til_indsats
 
 
 def hent_opgaver(nexus: NexusClientManager, org_navn, beskrivelse_filter, navn_filter=None):
+    if isinstance(navn_filter, str):
+        navn_filter = [navn_filter]
     org = nexus.organisationer.hent_organisation_ved_navn(org_navn)
     aktivitetsliste = nexus.aktivitetslister.hent_aktivitetsliste(
         navn="Opgaver - 7 dage bagud og 7 dage frem",
@@ -18,7 +20,7 @@ def hent_opgaver(nexus: NexusClientManager, org_navn, beskrivelse_filter, navn_f
         o
         for o in aktivitetsliste
         if beskrivelse_filter in o.get("description", "")
-        and (navn_filter is None or navn_filter in o.get("name", ""))
+        and (navn_filter is None or any(n in o.get("name", "") for n in navn_filter))
     ]
 
 

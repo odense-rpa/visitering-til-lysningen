@@ -30,6 +30,14 @@ tracker: Tracker = None
 nexus: NexusClientManager = None
 potentielle_organisationer: list = []
 proces_navn = "Visitering til Lysningen"
+BEVILGET_NAVNE = (
+    "BEVILGET - Midlertidigt ophold på Lysningen",
+    "BEVILGET - midlertidigt ophold",
+)
+
+
+def er_bevilget(emne: str) -> bool:
+    return any(n in emne for n in BEVILGET_NAVNE)
 
 
 async def populate_queue(workqueue: Workqueue):
@@ -41,7 +49,7 @@ async def populate_queue(workqueue: Workqueue):
         nexus,
         "Lysningen indflytning",
         "Lysningen indflytning, Robotbruger Odense",
-        "BEVILGET - Midlertidigt ophold på Lysningen",
+        BEVILGET_NAVNE,
     )
     opgaver_afvist = hent_opgaver(
         nexus,
@@ -52,10 +60,9 @@ async def populate_queue(workqueue: Workqueue):
     for opgave in opgaver + opgaver_afvist:
         cpr = opgave["patients"][0]["patientIdentifier"]["identifier"]
         existing_items = workqueue.get_item_by_reference(cpr, status=WorkItemStatus.COMPLETED)
-        bevilget_emne = "BEVILGET - Midlertidigt ophold på Lysningen"
         cutoff = datetime.now() - timedelta(days=2)
         if any(
-            item.data.get("aktivitets_emne") == bevilget_emne and item.created_at >= cutoff
+            er_bevilget(item.data.get("aktivitets_emne", "")) and item.created_at >= cutoff
             for item in existing_items
         ):
             logger.info(f"Skipping CPR {cpr}: already in queue with bevilget within 2 days")
@@ -82,9 +89,7 @@ async def process_workqueue(workqueue: Workqueue):
     for item in workqueue:
         with item:
             data = item.data  # Item data deserialized from json as dict
-            borger_bevilliget = (
-                data["aktivitets_emne"] == "BEVILGET - Midlertidigt ophold på Lysningen"
-            )
+            borger_bevilliget = er_bevilget(data["aktivitets_emne"])
 
             try:
                 borger = nexus.borgere.hent_borger(data["cpr"])
