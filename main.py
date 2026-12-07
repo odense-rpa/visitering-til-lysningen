@@ -83,7 +83,7 @@ async def process_workqueue(workqueue: Workqueue):
     organisationskatalog = [
         "Økonomi og Effekt, midlertidige pladser",
         "Lysningen",
-        "Myndighed Lysningen",
+        "Myndighed - Kommunale midlertidige pladser/SOP",
     ]
 
     for item in workqueue:
