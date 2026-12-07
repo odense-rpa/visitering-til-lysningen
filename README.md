@@ -8,7 +8,7 @@ Automatisering der håndterer visitering af borgere til midlertidigt ophold på 
 2. **Fylder arbejdskøen** med borgere der afventer visitering (CPR-nummer bruges som reference)
 3. **Finder det seneste relevante skema** for borgeren i Nexus ("Indstilling og afgørelse til midlertidigt ophold på Lysningen" – Servicelov eller Ældrelov)
 4. **Udlæser bevillingsindsatsen** fra skemaet for at bestemme den korrekte indsatstype
-5. **Tilknytter borgeren** til de relevante organisationer i Nexus (Økonomi og Effekt, Lysningen, Myndighed Lysningen)
+5. **Tilknytter borgeren** til de relevante organisationer i Nexus (Økonomi og Effekt, Lysningen, Myndighed - Kommunale midlertidige pladser/SOP)
 6. **Opretter indsatser** under "Ældre og sundhedsfagligt grundforløb" – herunder opstartsindsatser og bevillingsindsats
 7. **Lukker afviste opgaver** i organisationen "Robot afvist Lysningen"
 8. **Registrerer aktivitet** via ODK-tracking
